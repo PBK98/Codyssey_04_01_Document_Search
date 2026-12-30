@@ -23,7 +23,7 @@ python -m src.main local_data/movie_reviews --query "great movie and strong acti
 
 ## 실험 결과와 한계
 
-2,000개 문서를 대상으로 Train/Test 8:2 층화 분할(시드 42)을 사용했습니다. 분류용 TF-IDF 어휘를 Train에서 학습하고 검색 인덱스는 검색 대상 전체 문서로 만들었습니다. sklearn 대조 설정은 raw TF, smooth IDF, L2 정규화, 동일 토큰화입니다. Train과 Test 최대 절대 오차는 **6.11e-16**, Test 정확도 **84.25%**, macro-F1 **0.8423**입니다. [혼동 행렬](outputs/confusion.png)
+2,000개 문서를 대상으로 Train/Test 8:2 층화 분할(시드 42)을 사용했습니다. 분류용 TF-IDF 어휘를 Train에서 학습하고 검색 인덱스는 검색 대상 전체 문서로 만들었습니다. sklearn 대조 설정은 raw TF, smooth IDF, L2 정규화, 동일 토큰화입니다. 두 구현이 각각 구축한 어휘 집합도 비교했습니다. Train과 Test 최대 절대 오차는 **6.11e-16**, Test 정확도 **84.25%**, macro-F1 **0.8423**입니다. [혼동 행렬](outputs/confusion.png)
 
 | 문서 ID | 실제 → 예측 | 문서를 읽고 확인한 오류 단서 |
 |---|---|---|

@@ -47,7 +47,10 @@ class Tfidf:
 
     def search(self, query, matrix, documents):
         """코사인 유사도 순으로 최대 다섯 문서를 반환한다."""
-        scores = matrix @ self.transform([query])[0]
+        query_vector = self.transform([query])[0]
+        if not np.any(query_vector):
+            return []
+        scores = matrix @ query_vector
         return [dict(id=int(i), score=float(scores[i]), snippet=' '.join(documents[i].split())[:180])
                 for i in np.argsort(-scores, kind='stable')[:5]]
 
@@ -75,11 +78,14 @@ def main():
     train_docs, test_docs = [docs[i] for i in train], [docs[i] for i in test]
     tfidf = Tfidf().fit(train_docs)
     x_train, x_test = tfidf.transform(train_docs), tfidf.transform(test_docs)
-    reference = TfidfVectorizer(analyzer=tokenize, vocabulary=tfidf.index,
+    reference = TfidfVectorizer(analyzer=tokenize,
                                 smooth_idf=True, sublinear_tf=False, norm='l2')
     reference.fit(train_docs)
-    error = max(float(np.abs(x_train-reference.transform(train_docs).toarray()).max()),
-                float(np.abs(x_test-reference.transform(test_docs).toarray()).max()))
+    if tfidf.index.keys() != reference.vocabulary_.keys():
+        raise AssertionError('직접 구현과 sklearn의 어휘가 다릅니다.')
+    columns = [reference.vocabulary_[word] for word in tfidf.index]
+    error = max(float(np.abs(x_train-reference.transform(train_docs)[:, columns].toarray()).max()),
+                float(np.abs(x_test-reference.transform(test_docs)[:, columns].toarray()).max()))
     if error > 1e-6:
         raise AssertionError(f'TF-IDF 검증 실패: {error}')
     pred = LogisticRegression(max_iter=500).fit(x_train, y[train]).predict(x_test)
